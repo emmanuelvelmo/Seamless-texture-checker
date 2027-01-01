@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang = "en">
+<head>
+    <meta charset = "UTF-8"> <!-- Codificación de caracteres UTF-8 -->
+    <meta name = "viewport" content = "width=device-width, initial-scale=1.0"> <!-- Configuración de vista responsiva -->
+    <title>Seamless checker</title> <!-- Título de la pestaña -->
+    <style>
+        /* REINICIO GLOBAL */
+        *
+        {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ESTILOS GENERALES DEL DOCUMENTO */
+        body
+        {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* BOTÓN NATIVO GRIS CENTRADO SIN TEXTO ADICIONAL */
+        input[type = "file"]
+        {
+            margin-bottom: 20px;
+            color: transparent;
+            width: 92px;
+            cursor: pointer;
+        }
+
+        /* MATRIZ DE VISUALIZACIÓN 5X5 */
+        .matriz_5_5
+        {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            width: min(85vw, 700px);
+            height: min(85vw, 700px);
+            border: 1px solid #444;
+            background-color: #111;
+        }
+
+        /* CELDA INDIVIDUAL DE TEXTURA */
+        .celda
+        {
+            width: 100%;
+            height: 100%;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- ESTRUCTURA DE INTERFAZ -->
+    <input type = "file" id = "selector_imagen" accept = "image/*"> <!-- Botón nativo gris centrado -->
+
+    <div class = "matriz_5_5" id = "cuadricula"></div> <!-- Contenedor de cuadrícula 5x5 -->
+
+    <script>
+        // VARIABLES GLOBALES
+        const input_imagen = document.getElementById("selector_imagen"); // Referencia al selector de imagen
+        const cuadricula_elem = document.getElementById("cuadricula"); // Referencia al contenedor de celdas
+        const total_celdas = 25; // Cantidad total de celdas en la matriz 5x5
+
+        // FUNCIONES
+        // Ajusta la altura proporcionalmente y aplica la textura a las celdas
+        function aplicar_textura_celdas(url_imagen, ancho_img, alto_img)
+        {
+            const celdas_lista = document.querySelectorAll(".celda"); // Obtener todas las celdas creadas
+            
+            // Liberar altura fija y ajustar proporción según dimensiones reales de la textura
+            cuadricula_elem.style.height = "auto";
+            cuadricula_elem.style.aspectRatio = `${ancho_img} / ${alto_img}`;
+            
+            // Asignar fondo a cada celda sin espacios
+            for (let iter_val = 0; iter_val < celdas_lista.length; iter_val++)
+            {
+                celdas_lista[iter_val].style.backgroundImage = url_imagen;
+            }
+        }
+
+        // Obtiene las dimensiones reales de la imagen antes de renderizar
+        function cargar_dimensiones_imagen(ruta_datos)
+        {
+            const img_temporal = new Image(); // Objeto imagen en memoria para medir dimensiones
+            
+            // Ejecutar actualización al terminar de cargar dimensiones
+            img_temporal.onload = function()
+            {
+                const url_imagen = `url('${ruta_datos}')`; // Formatear ruta base64 para CSS
+                
+                aplicar_textura_celdas(url_imagen, img_temporal.naturalWidth, img_temporal.naturalHeight);
+            };
+            
+            img_temporal.src = ruta_datos;
+        }
+
+        // Lee el archivo seleccionado y dispara la carga de dimensiones
+        function procesar_archivo_imagen(evento_cambio)
+        {
+            const archivo_val = evento_cambio.target.files[0]; // Obtener primer archivo seleccionado
+            
+            if (!archivo_val)
+            {
+                return;
+            }
+            
+            const lector_archivo = new FileReader(); // Lector de archivos en memoria
+            
+            // Definir acción al completar la lectura del archivo
+            lector_archivo.onload = function(evento_lectura)
+            {
+                cargar_dimensiones_imagen(evento_lectura.target.result);
+            };
+            
+            lector_archivo.readAsDataURL(archivo_val);
+        }
+
+        // Crea e inserta las 25 celdas en el contenedor principal
+        function inicializar_cuadricula(cantidad_celdas)
+        {
+            // Generar cada elemento div de la matriz
+            for (let iter_val = 0; iter_val < cantidad_celdas; iter_val++)
+            {
+                const celda_elem = document.createElement("div"); // Crear elemento contenedor
+                celda_elem.classList.add("celda"); // Asignar clase CSS de celda
+                
+                cuadricula_elem.appendChild(celda_elem);
+            }
+        }
+
+        // PUNTO DE PARTIDA
+        inicializar_cuadricula(total_celdas);
+        
+        input_imagen.addEventListener("change", procesar_archivo_imagen); // Escuchar selección de imagen
+    </script>
+</body>
+</html>
