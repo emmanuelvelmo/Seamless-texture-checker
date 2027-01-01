@@ -1,2 +1,8 @@
-# Seamless-texture-checker
-Seamless texture checker
+# Seamless texture checker
+-
+
+<p align="left">
+  <strong>-</strong>
+  <br/>
+  <img src=""/>
+</p>
